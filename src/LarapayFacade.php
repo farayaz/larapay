@@ -4,6 +4,7 @@ namespace Farayaz\Larapay;
 
 use Illuminate\Support\Facades\Facade;
 
+/** @mixin Larapay */
 class LarapayFacade extends Facade
 {
     /**

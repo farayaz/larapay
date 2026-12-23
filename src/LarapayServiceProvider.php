@@ -8,9 +8,8 @@ class LarapayServiceProvider extends ServiceProvider
 {
     public function register()
     {
-        $this->app->bind('larapay', function ($app) {
-            return new Larapay;
-        });
+        $this->app->singleton(Larapay::class);
+        $this->app->alias(Larapay::class, 'larapay');
     }
 
     /**
@@ -18,6 +17,10 @@ class LarapayServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            $this->commands([Console\MakeGateway::class]);
+        }
+
         $this->loadViewsFrom(__DIR__ . '/../resources/views', 'larapay');
         $this->publishes([
             __DIR__ . '/../resources/views' => resource_path('views/vendor/larapay'),

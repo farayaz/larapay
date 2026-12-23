@@ -1,0 +1,27 @@
+<?php
+
+namespace {{namespace}}\Payments;
+
+use Farayaz\Larapay\Data\PaymentRequest;
+use Farayaz\Larapay\Data\PaymentResult;
+use Farayaz\Larapay\Data\VerifyRequest;
+use Farayaz\Larapay\Data\VerifyResult;
+use Farayaz\Larapay\Exceptions\UnsupportedOperationException;
+use Farayaz\Larapay\Interfaces\CreatesPayments;
+use Farayaz\Larapay\Interfaces\Gateway;
+use Farayaz\Larapay\Interfaces\VerifiesPayments;
+
+final readonly class {{name}}Gateway implements Gateway, CreatesPayments, VerifiesPayments
+{
+    public function __construct(private array $config) {}
+
+    public function request(PaymentRequest $request): PaymentResult
+    {
+        throw new UnsupportedOperationException('Implement {{name}} checkout.');
+    }
+
+    public function verify(VerifyRequest $request): VerifyResult
+    {
+        throw new UnsupportedOperationException('Implement {{name}} verification.');
+    }
+}

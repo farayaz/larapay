@@ -13,7 +13,7 @@ enum TransactionStatus: string
     /** The final payment result is not available yet. */
     case Pending = 'pending';
 
-    /** The full payment amount was refunded. */
+    /** Provider reported a refund. Inquire for the remaining amount. */
     case Refunded = 'refunded';
 
     /** The provider status could not be mapped. */

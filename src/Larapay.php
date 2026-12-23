@@ -2,131 +2,67 @@
 
 namespace Farayaz\Larapay;
 
-use Farayaz\Larapay\Data\TransactionListResult;
-use Farayaz\Larapay\Data\TransactionQuery;
-use Farayaz\Larapay\Enums\TransactionFilter;
 use Farayaz\Larapay\Exceptions\LarapayException;
+use Farayaz\Larapay\Interfaces\Gateway;
 
-class Larapay
+final class Larapay
 {
-    protected $gateway;
+    /** @var array<string,class-string<Gateway>> */
+    private array $drivers = [
+        'asanpardakht' => Gateways\AsanPardakht\AsanPardakht::class,
+        'azkivam' => Gateways\Azkivam\Azkivam::class,
+        'behpardakht' => Gateways\BehPardakht\BehPardakht::class,
+        'bitpay' => Gateways\Bitpay\Bitpay::class,
+        'digipay' => Gateways\Digipay\Digipay::class,
+        'ecd' => Gateways\ECD\ECD::class,
+        'fanavacard' => Gateways\FanavaCard\FanavaCard::class,
+        'idpay' => Gateways\IdPay\IdPay::class,
+        'irandargah' => Gateways\IranDargah\IranDargah::class,
+        'irankish' => Gateways\IranKish\IranKish::class,
+        'isipaymentsamin' => Gateways\IsipaymentSamin\IsipaymentSamin::class,
+        'jetpay' => Gateways\JetPay\JetPay::class,
+        'keepa' => Gateways\Keepa\Keepa::class,
+        'mehriran' => Gateways\MehrIran\MehrIran::class,
+        'nextpay' => Gateways\NextPay\NextPay::class,
+        'omidpay' => Gateways\Omidpay\Omidpay::class,
+        'pec' => Gateways\PEC\PEC::class,
+        'pep' => Gateways\PEP\PEP::class,
+        'pardakhtnovin' => Gateways\PardakhtNovin\PardakhtNovin::class,
+        'payping' => Gateways\PayPing\PayPing::class,
+        'polam' => Gateways\Polam\Polam::class,
+        'refahbeta' => Gateways\RefahBeta\RefahBeta::class,
+        'sadad' => Gateways\Sadad\Sadad::class,
+        'sadadbnpl' => Gateways\SadadBNPL\SadadBNPL::class,
+        'salampay' => Gateways\SalamPay\SalamPay::class,
+        'sep' => Gateways\Sep\Sep::class,
+        'sepal' => Gateways\Sepal\Sepal::class,
+        'sepehrpay' => Gateways\Sepehrpay\Sepehrpay::class,
+        'shepa' => Gateways\Shepa\Shepa::class,
+        'snapppay' => Gateways\SnappPay\SnappPay::class,
+        'tabapay' => Gateways\TabaPay\TabaPay::class,
+        'tejaratbajet' => Gateways\TejaratBajet\TejaratBajet::class,
+        'test' => Gateways\Test\Test::class,
+        'vandar' => Gateways\Vandar\Vandar::class,
+        'vibe' => Gateways\Vibe\Vibe::class,
+        'vibecustom' => Gateways\VibeCustom\VibeCustom::class,
+        'zarinpal' => Gateways\ZarinPal\ZarinPal::class,
+        'zibal' => Gateways\Zibal\Zibal::class,
 
-    public function gateway(string $gateway, array $config)
+    ];
+
+    /** @param class-string<Gateway> $driver */
+    public function extend(string $name, string $driver): void
     {
-        $gatewayClass = __NAMESPACE__ . '\Gateways\\' . $gateway;
-        if (! class_exists($gatewayClass)) {
-            throw new LarapayException('gateway "' . $gateway . '" doesnt exists');
+        if (! is_subclass_of($driver, Gateway::class)) {
+            throw new LarapayException('Invalid gateway class.');
         }
-        $this->gateway = new $gatewayClass($config);
-
-        return $this;
+        $this->drivers[strtolower($name)] = $driver;
     }
 
-    public function request(
-        int|string $id,
-        int $amount,
-        string $nationalId,
-        string $mobile,
-        string $callbackUrl,
-        array $allowedCards = []
-    ) {
-        $this->_check();
-
-        return $this->gateway->request($id, $amount, $nationalId, $mobile, $callbackUrl, $allowedCards);
-    }
-
-    public function verify(
-        int|string $id,
-        int $amount,
-        string $nationalId,
-        string $mobile,
-        string $token,
-        array $params
-    ) {
-        $this->_check();
-
-        return $this->gateway->verify($id, $amount, $nationalId, $mobile, $token, $params);
-    }
-
-    public function redirect(int|string $id, string $token, string $callbackUrl)
+    public function gateway(string $gateway, array $config = []): PaymentGateway
     {
-        $this->_check();
+        $driver = $this->drivers[strtolower($gateway)] ?? throw new LarapayException("Unknown gateway: $gateway");
 
-        return $this->gateway->redirect($id, $token, $callbackUrl);
-    }
-
-    /**
-     * Check if gateway supports a specific capability
-     */
-    public function supports(string $capability): bool
-    {
-        $this->_check();
-
-        return $this->gateway->supports($capability);
-    }
-
-    /**
-     * Refund a transaction (only for supported gateways)
-     */
-    public function refund(int $id, int $amount, string $referenceId, string $reason = '')
-    {
-        $this->_check();
-
-        if (! $this->gateway->supportsRefund()) {
-            throw new LarapayException('Gateway does not support refunds');
-        }
-
-        return $this->gateway->refund($id, $amount, $referenceId, $reason);
-    }
-
-    /**
-     * Bulk check transaction statuses (only for supported gateways)
-     */
-    public function bulkCheck(callable $successCallback, callable $unsuccessCallback): void
-    {
-        $this->_check();
-
-        if (! $this->gateway->supportsBulkCheck()) {
-            throw new LarapayException('Gateway does not support bulk check');
-        }
-
-        $this->gateway->bulkCheck($successCallback, $unsuccessCallback);
-    }
-
-    /**
-     * Get a paginated transaction list from a supported gateway.
-     */
-    public function listTransactions(?TransactionQuery $query = null): TransactionListResult
-    {
-        $this->_check();
-
-        if (! $this->gateway->supportsTransactionList()) {
-            throw new LarapayException('Gateway does not support transaction lists');
-        }
-
-        return $this->gateway->listTransactions($query ?? new TransactionQuery);
-    }
-
-    /**
-     * Get the transaction filters supported by the selected gateway.
-     *
-     * @return list<TransactionFilter>
-     */
-    public function supportedTransactionFilters(): array
-    {
-        $this->_check();
-
-        if (! $this->gateway->supportsTransactionList()) {
-            return [];
-        }
-
-        return $this->gateway->supportedTransactionFilters();
-    }
-
-    private function _check()
-    {
-        if (empty($this->gateway)) {
-            throw new LarapayException('Gateway not selected. Call gateway() first.');
-        }
+        return new PaymentGateway(new $driver($config));
     }
 }

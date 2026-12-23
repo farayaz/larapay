@@ -1,0 +1,20 @@
+<?php
+
+namespace Tests\Unit;
+
+use {{namespace}}\Payments\{{name}}Gateway;
+use Farayaz\Larapay\Enums\Capability;
+use Farayaz\Larapay\Larapay;
+use PHPUnit\Framework\TestCase;
+
+final class {{name}}GatewayTest extends TestCase
+{
+    public function test_registers_checkout_and_verification(): void
+    {
+        $manager = new Larapay;
+        $manager->extend('{{name}}', {{name}}Gateway::class);
+        $gateway = $manager->gateway('{{name}}');
+        $this->assertTrue($gateway->supports(Capability::Request));
+        $this->assertTrue($gateway->supports(Capability::Verify));
+    }
+}

@@ -3,9 +3,6 @@
 namespace Farayaz\Larapay\Gateways;
 
 use Farayaz\Larapay\Exceptions\LarapayException;
-use Farayaz\Larapay\Interfaces\BulkCheckableInterface;
-use Farayaz\Larapay\Interfaces\RefundableInterface;
-use Farayaz\Larapay\Interfaces\TransactionListableInterface;
 use Illuminate\Support\Arr;
 
 abstract class GatewayAbstract
@@ -18,26 +15,6 @@ abstract class GatewayAbstract
     {
         $this->requirements();
     }
-
-    abstract public function request(
-        int $id,
-        int $amount,
-        string $nationalId,
-        string $mobile,
-        string $callbackUrl,
-        array $allowedCards = []
-    ): array;
-
-    abstract public function verify(
-        int $id,
-        int $amount,
-        string $nationalId,
-        string $mobile,
-        string $token,
-        array $params
-    ): array;
-
-    abstract public function redirect(int $id, string $token, string $callbackUrl);
 
     protected function requirements()
     {
@@ -68,40 +45,8 @@ abstract class GatewayAbstract
         return $fee;
     }
 
-    /**
-     * Check if gateway supports refunds
-     */
-    public function supportsRefund(): bool
+    protected function tokenCacheKey(): string
     {
-        return $this instanceof RefundableInterface;
-    }
-
-    /**
-     * Check if gateway supports bulk checking
-     */
-    public function supportsBulkCheck(): bool
-    {
-        return $this instanceof BulkCheckableInterface;
-    }
-
-    /**
-     * Check if gateway supports listing transactions
-     */
-    public function supportsTransactionList(): bool
-    {
-        return $this instanceof TransactionListableInterface;
-    }
-
-    /**
-     * Check if gateway supports a specific capability
-     */
-    public function supports(string $capability): bool
-    {
-        return match ($capability) {
-            'refund' => $this->supportsRefund(),
-            'bulk_check' => $this->supportsBulkCheck(),
-            'transaction_list' => $this->supportsTransactionList(),
-            default => false,
-        };
+        return static::class . ':token:' . hash('sha256', serialize($this->config));
     }
 }
