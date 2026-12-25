@@ -14,7 +14,10 @@ final readonly class Client
 
     public function __construct(private array $config)
     {
-        $this->base = rtrim($config['base_url'] ?? 'https://api.snapppay.ir', '/');
+        $defaultBaseUrl = ($config['sandbox'] ?? false)
+            ? 'https://api.snapppay.dev'
+            : 'https://api.snapppay.ir';
+        $this->base = rtrim($config['base_url'] ?? $defaultBaseUrl, '/');
         if (! str_starts_with($this->base, 'https://') || ! filter_var($this->base, FILTER_VALIDATE_URL)) {
             throw new LarapayException('Invalid SnappPay base URL.');
         }

@@ -192,7 +192,8 @@ if ($gateway->supports(Capability::PartialRefund)) {
 
 ### SnappPay
 
-- پیش از نمایش روش پرداخت، `$gateway->eligibility($amount)` را بررسی کنید و `title` و `description` برگشتی را نمایش دهید. ارسال درخواست پرداخت نیز صلاحیت را بررسی می‌کند. `forcedPaymentMethodTypes` را فقط در صورت فعال بودن برای پذیرنده تنظیم کنید. برای محیط آزمایشی، آدرس HTTPS اعلام‌شده توسط درگاه را در `base_url` قرار دهید.
+- پیش از نمایش روش پرداخت، `$gateway->eligibility($amount)` را بررسی کنید و `title` و `description` برگشتی را نمایش دهید. ارسال درخواست پرداخت نیز صلاحیت را بررسی می‌کند. `forcedPaymentMethodTypes` را فقط در صورت فعال بودن برای پذیرنده تنظیم کنید.
+- برای محیط آزمایشی، `sandbox => true` را در تنظیمات درگاه بگذارید تا API از `https://api.snapppay.dev` استفاده کند. در حالت پیش‌فرض، API از `https://api.snapppay.ir` استفاده می‌کند. مقدار صریح `base_url` بر هر دو حالت اولویت دارد.
 - ارسال سبد، موبایل و نام دسته‌بندی لازم است. مقدار پیش‌فرض `commissionType` برابر ۱۰۰ است. آدرس پرداخت از `paymentPageUrl` درگاه دریافت می‌شود.
 - callback از نوع POST شامل `transactionId`، `amount` و `state` است. در حالت معمول پس از verify عملیات settle انجام می‌شود. برای کنترل دستی از `autoSettle: false` در `VerifyRequest` و سپس `settle($identity)` یا `revert($verifiedPayment, $operationId)` استفاده کنید.
 - پس از تسویه، لغو کامل به `cancel` و کاهش مبلغ به `update` با کل سبد باقی‌مانده نگاشت می‌شود. پیش از هر دو عملیات از مسئول مجاز تأیید بگیرید. استرداد مبلغ آزاد پشتیبانی نمی‌شود.
