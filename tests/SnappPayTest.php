@@ -55,14 +55,14 @@ final class SnappPayTest extends TestCase
         ]));
     }
 
-    public function test_sandbox_uses_the_test_api_and_redirects_to_the_full_provider_url(): void
+    public function test_sandbox_uses_the_test_api_and_builds_the_redirect_url(): void
     {
-        $url = 'https://payment.snapppay.dev?paymentToken=sample&venture=sample-venture&vtr=sample-vtr&adsTrackingId=sample-tracking';
+        $url = 'https://payment.snapppay.dev/?paymentToken=sample%2B%26';
         Http::preventStrayRequests();
         Http::fake([
             'api.snapppay.dev/api/online/v1/oauth/token' => Http::response(['access_token' => 'access', 'expires_in' => 300]),
             'api.snapppay.dev/api/online/offer/v1/eligible*' => Http::response($this->ok(['eligible' => true])),
-            'api.snapppay.dev/api/online/payment/v1/token' => Http::response($this->ok(['paymentToken' => 'sample', 'paymentPageUrl' => $url])),
+            'api.snapppay.dev/api/online/payment/v1/token' => Http::response($this->ok(['paymentToken' => 'sample+&'])),
         ]);
         $gateway = (new Larapay)->gateway('SnappPay', [
             'username' => 'one',
@@ -74,17 +74,19 @@ final class SnappPayTest extends TestCase
 
         $result = $gateway->request(new PaymentRequest(42, 400, 'https://merchant.test/return', new Customer('09120000000'), $this->payment()->order));
 
-        $this->assertSame('sample', $result->token);
+        $this->assertSame('sample+&', $result->token);
+        $this->assertSame($url, $result->paymentUrl);
+        $this->assertSame($url, $gateway->redirect(42, $result->token, 'https://merchant.test/return', 'https://old.example')->getTargetUrl());
         $this->assertSame($url, $result->redirect()->getTargetUrl());
         Http::assertSentCount(3);
     }
 
-    public function test_request_maps_multiple_carts_and_redirects_to_the_provider_url(): void
+    public function test_request_maps_multiple_carts_and_redirects_to_production(): void
     {
-        $url = 'https://payment.snapppay.ir/pay?id=example';
+        $url = 'https://payment.snapppay.ir/?paymentToken=p';
         $this->fake([
             'api.snapppay.ir/api/online/offer/v1/eligible*' => Http::response($this->ok(['eligible' => true])),
-            self::API . 'token' => Http::response($this->ok(['paymentToken' => 'p', 'paymentPageUrl' => $url])),
+            self::API . 'token' => Http::response($this->ok(['paymentToken' => 'p'])),
         ]);
         $lines = $this->payment()->order->items;
         $order = new Order(90, carts: [

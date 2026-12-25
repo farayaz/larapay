@@ -42,7 +42,7 @@ Each gateway has its own required parameters. See the [Gateways table](#gateways
 
 ## Gateways | درگاه‌ها
 
-| Class                | Name (en)                                      | Name (fa)                    | Requirements                                                                           | Features                     |
+| Class                | Name (en)                                      | Name (fa)                    | Configuration                                                                          | Features                     |
 | -------------------- | ---------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------- | ---------------------------- |
 | **AsanPardakht**     | [AsanPardakht](https://asanpardakht.ir)        | آسان پرداخت (آپ)             | `username`, `password`, `merchant_configuration_id`                                    | -                            |
 | **Azkivam**          | [Azkivam](https://azkivam.com/)                | ازکی وام                     | `merchant_id`, `api_key`                                                               | -                            |
@@ -69,11 +69,11 @@ Each gateway has its own required parameters. See the [Gateways table](#gateways
 | **Sadad**            | [Sadad](https://sadadpsp.ir)                   | پرداخت الکترونیک سداد (ملی)  | `terminal_id`, `merchant_id`, `key`                                                    | -                            |
 | **SadadBNPL**        | [SadadBNPL](https://sadadpsp.ir)               | سداد BNPL                    | `terminal_id`, `merchant_id`, `key`                                                    | -                            |
 | **Sep**              | [Saman Electronic Payment](https://www.sep.ir) | پرداخت الکترونیک سامان (سپ)  | `terminalId`                                                                           | -                            |
-| **SalamPay** | [SalamPay](https://docs.salam-pay.com/) | سلام‌پی | `client_secret` | Order, `seller_user_id`, `configs` |
+| **SalamPay** | [SalamPay](https://docs.salam-pay.com/) | سلام‌پی | `client_secret`<br>Optional: `seller_user_id`, `configs` | Order |
 | **Sepal**            | [Sepal](https://sepal.ir)                      | سپال                         | `api_key`                                                                              | -                            |
 | **SepehrPay**        | [Sepehr Pay](https://www.sepehrpay.com)        | پرداخت الکترونیک سپهر (مبنا) | `terminalId`                                                                           | -                            |
 | **Shepa**            | [Shepa](https://shepa.com)                     | شپا                          | `api`                                                                                  | -                            |
-| **SnappPay**         | [SnappPay](https://snapppay.ir)                | اسنپ‌پی                      | `username`, `password`, `client_id`, `client_secret`                                   | Order, Eligibility, Settle, Revert, Inquiry, Cancel, Update |
+| **SnappPay**         | [SnappPay](https://snapppay.ir)                | اسنپ‌پی                      | `username`, `password`, `client_id`, `client_secret`<br>Optional: `sandbox` (default: `false`), `base_url`, `forcedPaymentMethodTypes` | Order, Eligibility, Settle, Revert, Inquiry, Cancel, Update |
 | **TabaPay**          | [TabaPay](https://tabapay.ir)                  | تاباپی                       | `token`                                                                                | -                            |
 | **TejaratBajet**     | [Tejarat Bajet](https://mybajet.ir)            | بانک تجارت - باجت            | `client_id`, `client_secret`, `sandbox`                                                | Bulk Check                   |
 | :test_tube: **Test** | **Test**                                       | **تست**                      | -                                                                                      | Order, Cancel, Refund, Update |
@@ -189,26 +189,6 @@ if ($gateway->supports(Capability::PartialRefund)) {
 - ذخیره یکتای `operationId`، کنترل نسخه و جلوگیری از عملیات هم‌زمان در اختیار اپلیکیشن است. قبل از تماس با درگاه، درخواست را ثبت و مانده را رزرو کنید. شناسه محلی تضمین حذف درخواست تکراری در سرویس خارجی نیست.
 - پاسخ مبهم یا قطع اتصال می‌تواند `OperationStatus::Unknown` یا `UnknownOutcomeException` ایجاد کند. مانده را تغییر ندهید. ابتدا `$gateway->inquiry($payment->transaction)` را با سوابق تطبیق دهید. در صورت ابهام، بررسی دستی لازم است. تکرار خودکار عملیات مالی مجاز نیست.
 - خطاهای درگاه و قابلیت پشتیبانی‌نشده از خانواده `LarapayException` هستند. خطاهای اعتبارسنجی سبد از نوع `InvalidOrderException` هستند.
-
-### SnappPay
-
-- پیش از نمایش روش پرداخت، `$gateway->eligibility($amount)` را بررسی کنید و `title` و `description` برگشتی را نمایش دهید. ارسال درخواست پرداخت نیز صلاحیت را بررسی می‌کند. `forcedPaymentMethodTypes` را فقط در صورت فعال بودن برای پذیرنده تنظیم کنید.
-- برای محیط آزمایشی، `sandbox => true` را در تنظیمات درگاه بگذارید تا API از `https://api.snapppay.dev` استفاده کند. در حالت پیش‌فرض، API از `https://api.snapppay.ir` استفاده می‌کند. مقدار صریح `base_url` بر هر دو حالت اولویت دارد.
-- ارسال سبد، موبایل و نام دسته‌بندی لازم است. مقدار پیش‌فرض `commissionType` برابر ۱۰۰ است. آدرس پرداخت از `paymentPageUrl` درگاه دریافت می‌شود.
-- callback از نوع POST شامل `transactionId`، `amount` و `state` است. در حالت معمول پس از verify عملیات settle انجام می‌شود. برای کنترل دستی از `autoSettle: false` در `VerifyRequest` و سپس `settle($identity)` یا `revert($verifiedPayment, $operationId)` استفاده کنید.
-- پس از تسویه، لغو کامل به `cancel` و کاهش مبلغ به `update` با کل سبد باقی‌مانده نگاشت می‌شود. پیش از هر دو عملیات از مسئول مجاز تأیید بگیرید. استرداد مبلغ آزاد پشتیبانی نمی‌شود.
-
-### JetPay
-
-در صورت نیاز به رمز، ابتدا `$gateway->sendRefundOtp($payment)` را اجرا کنید. در درخواست بعدی رمز را به `refund`، `cancel` یا `cancelItems` بدهید. کد ملی و شماره مرجع خرید الزامی‌اند. رمز را ذخیره نکنید.
-
-```php
-if (in_array($refund->status, [OperationStatus::Pending, OperationStatus::RequiresConfirmation], true)) {
-    $refund = $gateway->confirmRefund($payment, $refund);
-}
-```
-
-در هر نوبت آخرین نتیجه را با شناسه استرداد، `sourceReferenceId`، `proposedOrder` و `confirmationSent` حفظ کنید. این متد ابتدا استعلام می‌کند، فقط پس از `REFUNDED` تأیید را ارسال می‌کند و تنها پس از مشاهده `REFUND_CONFIRM / CONFIRMED` مانده جدید را برمی‌گرداند. اگر سوابق چند مرجوعی قابل تفکیک نباشند، نتیجه نامشخص است. در `bulkCheck` وضعیت استرداد به callback پرداخت ناموفق ارسال نمی‌شود. گزارش تراکنش‌ها با `transactions(new TransactionQuery(...))` و `supportedTransactionFilters()` در دسترس است.
 
 ### Custom gateways | درگاه اختصاصی
 
