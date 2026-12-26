@@ -79,14 +79,24 @@ final readonly class SnappPay implements AcceptsOrders, CancelsPayments, ChecksE
             'returnURL' => $request->callbackUrl,
             'transactionId' => (string) $request->id,
         ]);
-        $token = $response['paymentToken'] ?? '';
+        $url = $response['paymentPageUrl'] ?? '';
+        $this->validateUrl($url);
 
-        return new PaymentResult($token, paymentUrl: $this->client->paymentUrl($token));
+        return new PaymentResult($response['paymentToken'] ?? '', paymentUrl: $url);
+    }
+
+    private function validateUrl(?string $url): void
+    {
+        if (! $url || ! str_starts_with($url, 'https://') || ! filter_var($url, FILTER_VALIDATE_URL)) {
+            throw new LarapayException('Invalid SnappPay paymentPageUrl.');
+        }
     }
 
     public function redirect(int|string $id, string $token, string $callbackUrl, ?string $paymentUrl = null): RedirectResponse
     {
-        return Redirect::away($this->client->paymentUrl($token));
+        $this->validateUrl($paymentUrl);
+
+        return Redirect::away($paymentUrl);
     }
 
     private function credentials(TransactionIdentity $transaction): array

@@ -10,31 +10,17 @@ use Illuminate\Support\Facades\Http;
 
 final readonly class Client
 {
-    private const SANDBOX_API = 'https://api.snapppay.dev';
-
     private string $base;
-
-    private bool $sandbox;
 
     public function __construct(private array $config)
     {
-        $baseUrl = isset($config['base_url']) ? rtrim($config['base_url'], '/') : null;
-        $this->sandbox = (bool) ($config['sandbox'] ?? ($baseUrl === self::SANDBOX_API));
-        $this->base = $baseUrl ?? ($this->sandbox ? self::SANDBOX_API : 'https://api.snapppay.ir');
+        $defaultBaseUrl = ($config['sandbox'] ?? false)
+            ? 'https://api.snapppay.dev'
+            : 'https://api.snapppay.ir';
+        $this->base = rtrim($config['base_url'] ?? $defaultBaseUrl, '/');
         if (! str_starts_with($this->base, 'https://') || ! filter_var($this->base, FILTER_VALIDATE_URL)) {
             throw new LarapayException('Invalid SnappPay base URL.');
         }
-    }
-
-    public function paymentUrl(string $token): string
-    {
-        if (trim($token) === '') {
-            throw new LarapayException('Missing SnappPay payment token.');
-        }
-
-        $host = $this->sandbox ? 'payment.snapppay.dev' : 'payment.snapppay.ir';
-
-        return 'https://' . $host . '/?paymentToken=' . rawurlencode($token);
     }
 
     private function authenticate(): string
