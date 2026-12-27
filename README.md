@@ -194,7 +194,7 @@ if ($gateway->supports(Capability::PartialRefund)) {
 
 برای ساخت درایور و تست اولیه در پروژه مصرف‌کننده از `php artisan larapay:make-gateway MyProvider` استفاده کنید. تنظیمات پذیرنده در آرایه `$config` سازنده قرار می‌گیرند.
 
-هر درایور قرارداد `Interfaces\Gateway` و قراردادهای مرتبط، مانند `CreatesPayments` و `VerifiesPayments` را پیاده می‌کند. ارث‌بری از `GatewayAbstract` اختیاری است. در Service Provider اپلیکیشن، `Larapay::extend('MyGateway', MyGateway::class)` را ثبت کنید. نام درگاه را از تنظیمات معتبر اپلیکیشن بخوانید.
+هر درایور قرارداد `Interfaces\Gateway` را با سه متد اجباری `request`، `redirect` و `verify` پیاده می‌کند. قرارداد قابلیت‌های دیگر بسته به درگاه اضافه می‌شود. ارث‌بری از `GatewayAbstract` اختیاری است. در Service Provider اپلیکیشن، `Larapay::extend('MyGateway', MyGateway::class)` را ثبت کنید. نام درگاه را از تنظیمات معتبر اپلیکیشن بخوانید.
 
 ### Tests
 

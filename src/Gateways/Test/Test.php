@@ -15,17 +15,14 @@ use Farayaz\Larapay\Exceptions\LarapayException;
 use Farayaz\Larapay\Gateways\GatewayAbstract;
 use Farayaz\Larapay\Interfaces\AcceptsOrders;
 use Farayaz\Larapay\Interfaces\CancelsPayments;
-use Farayaz\Larapay\Interfaces\CreatesPayments;
 use Farayaz\Larapay\Interfaces\Gateway;
-use Farayaz\Larapay\Interfaces\RedirectsPayments;
 use Farayaz\Larapay\Interfaces\RefundsPayments;
 use Farayaz\Larapay\Interfaces\UpdatesOrders;
-use Farayaz\Larapay\Interfaces\VerifiesPayments;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\View;
 
-class Test extends GatewayAbstract implements AcceptsOrders, CancelsPayments, CreatesPayments, Gateway, RedirectsPayments, RefundsPayments, UpdatesOrders, VerifiesPayments
+class Test extends GatewayAbstract implements AcceptsOrders, CancelsPayments, Gateway, RefundsPayments, UpdatesOrders
 {
     public function cancel(Payment $payment, string $operationId): AdjustmentResult
     {

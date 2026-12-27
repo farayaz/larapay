@@ -19,18 +19,15 @@ use Farayaz\Larapay\Exceptions\UnknownOutcomeException;
 use Farayaz\Larapay\Interfaces\AcceptsOrders;
 use Farayaz\Larapay\Interfaces\CancelsPayments;
 use Farayaz\Larapay\Interfaces\ChecksEligibility;
-use Farayaz\Larapay\Interfaces\CreatesPayments;
 use Farayaz\Larapay\Interfaces\Gateway;
 use Farayaz\Larapay\Interfaces\InquiresPayments;
-use Farayaz\Larapay\Interfaces\RedirectsPayments;
 use Farayaz\Larapay\Interfaces\RevertsPayments;
 use Farayaz\Larapay\Interfaces\SettlesPayments;
 use Farayaz\Larapay\Interfaces\UpdatesOrders;
-use Farayaz\Larapay\Interfaces\VerifiesPayments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Redirect;
 
-final readonly class SnappPay implements AcceptsOrders, CancelsPayments, ChecksEligibility, CreatesPayments, Gateway, InquiresPayments, RedirectsPayments, RevertsPayments, SettlesPayments, UpdatesOrders, VerifiesPayments
+final readonly class SnappPay implements AcceptsOrders, CancelsPayments, ChecksEligibility, Gateway, InquiresPayments, RevertsPayments, SettlesPayments, UpdatesOrders
 {
     private Client $client;
 

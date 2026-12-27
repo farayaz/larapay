@@ -9,10 +9,7 @@ use Farayaz\Larapay\Data\VerifyResult;
 use Farayaz\Larapay\Enums\NextAction;
 use Farayaz\Larapay\Exceptions\LarapayException;
 use Farayaz\Larapay\Gateways\GatewayAbstract;
-use Farayaz\Larapay\Interfaces\CreatesPayments;
 use Farayaz\Larapay\Interfaces\Gateway;
-use Farayaz\Larapay\Interfaces\RedirectsPayments;
-use Farayaz\Larapay\Interfaces\VerifiesPayments;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -20,7 +17,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\View;
 
-class Sepehrpay extends GatewayAbstract implements CreatesPayments, Gateway, RedirectsPayments, VerifiesPayments
+class Sepehrpay extends GatewayAbstract implements Gateway
 {
     private $url = 'https://sepehr.shaparak.ir:8081/V1/PeymentApi/';
 

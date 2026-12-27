@@ -34,9 +34,7 @@ final readonly class PaymentGateway
 
         return match (is_string($capability) ? Capability::tryFrom($capability) : $capability) {
             Capability::Eligibility => $driver instanceof Interfaces\ChecksEligibility,
-            Capability::Request => $driver instanceof Interfaces\CreatesPayments,
-            Capability::Verify => $driver instanceof Interfaces\VerifiesPayments,
-            Capability::Redirect => $driver instanceof Interfaces\RedirectsPayments,
+            Capability::Request, Capability::Redirect, Capability::Verify => true,
             Capability::OrderPayment => $driver instanceof Interfaces\AcceptsOrders,
             Capability::Cancel => $driver instanceof Interfaces\CancelsPayments || $driver instanceof Interfaces\RefundsPayments,
             Capability::CancelItems, Capability::UpdateOrder => $driver instanceof Interfaces\UpdatesOrders || $driver instanceof Interfaces\RefundsPayments,
@@ -68,11 +66,7 @@ final readonly class PaymentGateway
 
     public function request(PaymentRequest $request): PaymentResult
     {
-        $this->requireCapability(Capability::Request);
         $result = $this->driver->request($request);
-        if (! $this->supports(Capability::Redirect)) {
-            return $result;
-        }
         $id = $request->id;
         $callbackUrl = $request->callbackUrl;
 
@@ -82,14 +76,11 @@ final readonly class PaymentGateway
 
     public function redirect(int|string $id, string $token, string $callbackUrl, ?string $paymentUrl = null): View|RedirectResponse
     {
-        $this->requireCapability(Capability::Redirect);
-
         return $this->driver->redirect($id, $token, $callbackUrl, $paymentUrl);
     }
 
     public function verify(VerifyRequest $request): VerifyResult
     {
-        $this->requireCapability(Capability::Verify);
         if (! $request->autoSettle) {
             $this->requireCapability(Capability::Settle);
         }

@@ -25,20 +25,17 @@ use Farayaz\Larapay\Exceptions\UnknownOutcomeException;
 use Farayaz\Larapay\Gateways\GatewayAbstract;
 use Farayaz\Larapay\Interfaces\BulkCheckableInterface;
 use Farayaz\Larapay\Interfaces\ConfirmsRefunds;
-use Farayaz\Larapay\Interfaces\CreatesPayments;
 use Farayaz\Larapay\Interfaces\Gateway;
 use Farayaz\Larapay\Interfaces\InquiresPayments;
-use Farayaz\Larapay\Interfaces\RedirectsPayments;
 use Farayaz\Larapay\Interfaces\RefundsPayments;
 use Farayaz\Larapay\Interfaces\SendsRefundOtp;
 use Farayaz\Larapay\Interfaces\TransactionListableInterface;
-use Farayaz\Larapay\Interfaces\VerifiesPayments;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\View;
 use Throwable;
 
-class JetPay extends GatewayAbstract implements BulkCheckableInterface, ConfirmsRefunds, CreatesPayments, Gateway, InquiresPayments, RedirectsPayments, RefundsPayments, SendsRefundOtp, TransactionListableInterface, VerifiesPayments
+class JetPay extends GatewayAbstract implements BulkCheckableInterface, ConfirmsRefunds, Gateway, InquiresPayments, RefundsPayments, SendsRefundOtp, TransactionListableInterface
 {
     private readonly Client $client;
 

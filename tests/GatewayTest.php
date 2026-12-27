@@ -7,6 +7,10 @@ use Farayaz\Larapay\Data\TransactionIdentity;
 use Farayaz\Larapay\Data\VerifyRequest;
 use Farayaz\Larapay\Enums\Capability;
 use Farayaz\Larapay\Gateways\Test\Test;
+use Farayaz\Larapay\Interfaces\CreatesPayments;
+use Farayaz\Larapay\Interfaces\Gateway;
+use Farayaz\Larapay\Interfaces\RedirectsPayments;
+use Farayaz\Larapay\Interfaces\VerifiesPayments;
 use Farayaz\Larapay\Larapay;
 use Farayaz\Larapay\LarapayFacade;
 use Farayaz\Larapay\LarapayServiceProvider;
@@ -32,7 +36,14 @@ final class GatewayTest extends TestCase
         $this->assertStringContainsString('https://test.example/callback', $result->redirect()->render());
     }
 
-    public function test_all_shipped_drivers_resolve_and_implement_checkout(): void
+    public function test_gateway_requires_all_checkout_contracts(): void
+    {
+        $this->assertTrue(is_subclass_of(Gateway::class, CreatesPayments::class));
+        $this->assertTrue(is_subclass_of(Gateway::class, RedirectsPayments::class));
+        $this->assertTrue(is_subclass_of(Gateway::class, VerifiesPayments::class));
+    }
+
+    public function test_all_shipped_drivers_resolve_and_support_checkout(): void
     {
         $manager = new Larapay;
         foreach (glob(__DIR__ . '/../src/Gateways/*', GLOB_ONLYDIR) as $path) {

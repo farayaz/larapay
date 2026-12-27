@@ -9,10 +9,7 @@ use Farayaz\Larapay\Data\VerifyResult;
 use Farayaz\Larapay\Enums\NextAction;
 use Farayaz\Larapay\Exceptions\LarapayException;
 use Farayaz\Larapay\Gateways\GatewayAbstract;
-use Farayaz\Larapay\Interfaces\CreatesPayments;
 use Farayaz\Larapay\Interfaces\Gateway;
-use Farayaz\Larapay\Interfaces\RedirectsPayments;
-use Farayaz\Larapay\Interfaces\VerifiesPayments;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -21,7 +18,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\View;
 use Morilog\Jalali\Jalalian;
 
-class MehrIran extends GatewayAbstract implements CreatesPayments, Gateway, RedirectsPayments, VerifiesPayments
+class MehrIran extends GatewayAbstract implements Gateway
 {
     protected $url = 'https://kalayeiranipg.qmb.ir/pg/';
 

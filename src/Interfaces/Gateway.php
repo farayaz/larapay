@@ -2,7 +2,7 @@
 
 namespace Farayaz\Larapay\Interfaces;
 
-interface Gateway
+interface Gateway extends CreatesPayments, RedirectsPayments, VerifiesPayments
 {
     public function __construct(array $config);
 }

@@ -9,10 +9,7 @@ use Farayaz\Larapay\Data\VerifyResult;
 use Farayaz\Larapay\Exceptions\LarapayException;
 use Farayaz\Larapay\Gateways\GatewayAbstract;
 use Farayaz\Larapay\Interfaces\AcceptsOrders;
-use Farayaz\Larapay\Interfaces\CreatesPayments;
 use Farayaz\Larapay\Interfaces\Gateway;
-use Farayaz\Larapay\Interfaces\RedirectsPayments;
-use Farayaz\Larapay\Interfaces\VerifiesPayments;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -20,7 +17,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Redirect;
 
-class SalamPay extends GatewayAbstract implements AcceptsOrders, CreatesPayments, Gateway, RedirectsPayments, VerifiesPayments
+class SalamPay extends GatewayAbstract implements AcceptsOrders, Gateway
 {
     protected $url = 'https://salam-pay-api.basalam.com/public-api/v1/';
 
