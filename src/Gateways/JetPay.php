@@ -33,7 +33,7 @@ class JetPay extends GatewayAbstract implements BulkCheckableInterface, Transact
         'username',
         'password',
         'terminal_id',
-        'credit_id',
+        'credit_ids',
     ];
 
     public function request(
@@ -49,19 +49,31 @@ class JetPay extends GatewayAbstract implements BulkCheckableInterface, Transact
         ]);
 
         $requestId = $this->requiredString($balance['requestId'] ?? null, 'شناسه درخواست دریافت نشد');
-        $creditId = (string) $this->config['credit_id'];
-        $credit = collect($balance['credits'] ?? [])->first(
-            fn ($credit) => (string) ($credit['credit_info']['credit_id'] ?? '') === $creditId
-        );
+        $creditIds = array_map('strval', $this->config['credit_ids']);
+        $credits = collect($balance['credits'] ?? [])
+            ->filter(fn ($credit) => in_array((string) ($credit['credit_info']['credit_id'] ?? ''), $creditIds, true))
+            ->sortBy(fn ($credit) => (int) ($credit['credit_balance'] ?? 0));
 
-        if (! $credit) {
+        if ($credits->isEmpty()) {
             throw new LarapayException('جت‌پی: اعتبار تنظیم‌شده یافت نشد.');
         }
 
-        if (($credit['credit_balance'] ?? 0) < $amount) {
-            throw new LarapayException(
-                'جت‌پی: عدم موجودی کافی. موجودی: ' . number_format($credit['credit_balance'] ?? 0) . ' ریال'
-            );
+        $credit = $credits->first(fn ($credit) => (int) ($credit['credit_balance'] ?? 0) >= $amount);
+        if ($credit === null) {
+            $balances = $credits->values()->map(function ($credit, $index) {
+                $name = $this->nullableString($credit['credit_info']['credit_name'] ?? null)
+                    ?? (string) ($index + 1);
+
+                return 'موجودی ' . $name . ': ' . number_format($credit['credit_balance'] ?? 0) . ' ریال';
+            });
+
+            throw new LarapayException('جت‌پی: اعتبار کافی نیست، ' . $balances->implode('، '));
+        }
+
+        $creditId = (string) $credit['credit_info']['credit_id'];
+
+        if (! Cache::put($this->selectedCreditCacheKey($requestId), $creditId, now()->addDay())) {
+            throw new LarapayException('جت‌پی: ذخیره شناسه اعتبار انتخاب‌شده ناموفق بود.');
         }
 
         $this->requestApi('post', 'send-otp', [
@@ -90,14 +102,16 @@ class JetPay extends GatewayAbstract implements BulkCheckableInterface, Transact
         string $token,
         array $params
     ): array {
-        $requestId = $this->requiredString($token, 'شناسه درخواست دریافت نشد');
-        $creditId = (string) $this->config['credit_id'];
+        $creditId = $this->requiredString(
+            Cache::get($this->selectedCreditCacheKey($token)),
+            'شناسه اعتبار تراکنش در دسترس نیست'
+        );
         $otp = $this->requiredString($params['otp'] ?? null, 'کد یکبار مصرف الزامی است');
 
         $purchase = $this->requestApi('post', 'purchase', [
             'nationalCode' => $nationalId,
             'amount' => $amount,
-            'requestId' => $requestId,
+            'requestId' => $token,
             'creditId' => $creditId,
             'otp' => $otp,
         ]);
@@ -396,6 +410,11 @@ class JetPay extends GatewayAbstract implements BulkCheckableInterface, Transact
                 LarapayException::CODE_CONNECTION_EXCEPTION
             );
         }
+    }
+
+    private function selectedCreditCacheKey(string $requestId): string
+    {
+        return $this->authTokenCacheKey() . ':credit:' . $requestId;
     }
 
     private function authTokenCacheKey(): string
